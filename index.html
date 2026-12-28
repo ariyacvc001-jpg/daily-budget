@@ -1,0 +1,3199 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f766e" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>ทบงบรายวัน — แยกหลายซองงบ</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #0f766e;
+      --primary-dark: #115e59;
+      --primary-grad-end: #0d9488;
+      --primary-soft: #ccfbf1;
+      --good: #059669;
+      --good-bg: #ecfdf5;
+      --warn: #d97706;
+      --warn-bg: #fffbeb;
+      --danger: #e11d48;
+      --danger-bg: #fff1f2;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    body.theme-travel {
+      --primary: #1d4ed8;
+      --primary-dark: #1e40af;
+      --primary-grad-end: #2563eb;
+      --primary-soft: #dbeafe;
+    }
+
+    body.theme-shopping {
+      --primary: #6d28d9;
+      --primary-dark: #5b21b6;
+      --primary-grad-end: #7c3aed;
+      --primary-soft: #ede9fe;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Thai", "Sarabun", "Helvetica Neue", Arial, sans-serif;
+      font-size: 16px;
+      line-height: 1.45;
+      overscroll-behavior-y: none;
+    }
+
+    .app-shell {
+      max-width: 480px;
+      margin: 0 auto;
+      min-height: 100dvh;
+      background: var(--bg);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      padding-bottom: calc(76px + var(--safe-bottom));
+    }
+
+    @media (min-width: 520px) {
+      body {
+        padding: 16px 0;
+      }
+      .app-shell {
+        min-height: calc(100dvh - 32px);
+        border-radius: 28px;
+        box-shadow: 0 20px 50px rgba(15, 23, 42, 0.12);
+        overflow: hidden;
+        padding-bottom: 78px;
+      }
+    }
+
+    /* Header */
+    .topbar {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-grad-end) 100%);
+      color: #fff;
+      padding: 12px 16px 18px;
+      border-bottom-left-radius: 24px;
+      border-bottom-right-radius: 24px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.16);
+      transition: background 0.25s ease;
+    }
+
+    /* Envelope Switcher */
+    .env-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: rgba(0, 0, 0, 0.16);
+      padding: 4px;
+      border-radius: 14px;
+      margin-bottom: 12px;
+    }
+
+    .env-pill {
+      border: none;
+      background: transparent;
+      color: rgba(255, 255, 255, 0.85);
+      border-radius: 10px;
+      padding: 7px 4px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1px;
+      line-height: 1.2;
+      font-family: inherit;
+      transition: background 0.15s, color 0.15s;
+      min-width: 0;
+    }
+
+    .env-pill span {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+
+    .env-pill .env-mode-tag {
+      font-size: 9.5px;
+      font-weight: 600;
+      opacity: 0.78;
+    }
+
+    .env-pill.active {
+      background: #fff;
+      color: var(--primary-dark);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14);
+    }
+
+    .topbar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.18);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 17px;
+    }
+
+    .brand-title {
+      font-size: 15.5px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-sub {
+      font-size: 11.5px;
+      opacity: 0.88;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .day-pill-nav {
+      display: flex;
+      align-items: center;
+      background: rgba(255, 255, 255, 0.16);
+      border-radius: 999px;
+      padding: 4px;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+
+    .day-nav-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 999px;
+      border: none;
+      background: transparent;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .day-nav-btn:hover:not(:disabled),
+    .day-nav-btn:active:not(:disabled) {
+      background: rgba(255, 255, 255, 0.25);
+    }
+
+    .day-nav-btn:disabled {
+      opacity: 0.35;
+      cursor: default;
+    }
+
+    .day-nav-label {
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 0 7px;
+      white-space: nowrap;
+    }
+
+    /* Hero Card inside Topbar */
+    .hero-panel {
+      background: rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: var(--radius-lg);
+      padding: 12px 14px;
+      text-align: center;
+    }
+
+    .hero-date {
+      font-size: 12.5px;
+      opacity: 0.94;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .hero-status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #6ee7b7;
+      display: inline-block;
+    }
+    .hero-status-dot.warn { background: #fcd34d; }
+    .hero-status-dot.danger { background: #fda4af; }
+
+    .hero-amount-label {
+      font-size: 12.5px;
+      opacity: 0.88;
+    }
+
+    .hero-amount {
+      font-size: 40px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+      margin: 4px 0 6px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hero-amount.negative {
+      color: #fecdd3;
+    }
+
+    .hero-sub-hint {
+      font-size: 12.5px;
+      opacity: 0.92;
+      min-height: 18px;
+    }
+
+    /* Formula Breakdown Badges */
+    .formula-bar {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr auto 1fr;
+      align-items: center;
+      gap: 4px;
+      margin-top: 12px;
+      background: rgba(0, 0, 0, 0.16);
+      border-radius: 12px;
+      padding: 9px 10px;
+      font-size: 11.5px;
+    }
+
+    .formula-item {
+      text-align: center;
+    }
+
+    .formula-label {
+      opacity: 0.82;
+      display: block;
+      font-size: 10.5px;
+    }
+
+    .formula-val {
+      font-weight: 700;
+      font-size: 13.5px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .formula-op {
+      opacity: 0.72;
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .progress-wrap {
+      margin-top: 11px;
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.22);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: #a7f3d0;
+      transition: width 0.3s ease, background 0.3s ease;
+    }
+    .progress-fill.warn { background: #fde68a; }
+    .progress-fill.danger { background: #fda4af; }
+
+    /* Content */
+    .content {
+      padding: 12px 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      flex: 1;
+    }
+
+    .view {
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .view.active {
+      display: flex;
+    }
+
+    /* Mini KPI strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border-radius: var(--radius-md);
+      padding: 10px 8px;
+      text-align: center;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+    }
+
+    .kpi-label {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-bottom: 2px;
+    }
+
+    .kpi-val {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+    .kpi-val.good { color: var(--good); }
+    .kpi-val.danger { color: var(--danger); }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      gap: 8px;
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+      margin: 0;
+    }
+
+    .card-badge {
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--surface-soft);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    /* Quick Expense Form */
+    .amount-input-wrap {
+      display: flex;
+      align-items: center;
+      background: var(--surface-soft);
+      border: 2px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 8px 14px;
+      transition: border-color 0.15s;
+    }
+
+    .amount-input-wrap:focus-within {
+      border-color: var(--primary);
+      background: #fff;
+    }
+
+    .currency-prefix {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-right: 8px;
+    }
+
+    .amount-input {
+      width: 100%;
+      border: none;
+      background: transparent;
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--text);
+      outline: none;
+      font-variant-numeric: tabular-nums;
+      padding: 2px 0;
+    }
+
+    .amount-input::placeholder {
+      color: #cbd5e1;
+    }
+
+    .quick-amounts {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .chip-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      border-radius: var(--radius-sm);
+      padding: 8px 2px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.12s;
+    }
+
+    .chip-btn:active {
+      transform: scale(0.95);
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary-dark);
+    }
+
+    .note-chips {
+      display: flex;
+      flex-wrap: nowrap;
+      gap: 6px;
+      margin-top: 9px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+    }
+    .note-chips::-webkit-scrollbar {
+      display: none;
+    }
+    .note-chip {
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+    .note-chip.zero-instant {
+      background: var(--good-bg);
+      border-color: #6ee7b7;
+      color: #065f46;
+    }
+    .note-chip.zero-instant:active {
+      background: #a7f3d0;
+    }
+
+    .note-chip {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text-muted);
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.12s;
+    }
+
+    .note-chip.selected {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary-dark);
+    }
+
+    .text-input {
+      width: 100%;
+      margin-top: 10px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-soft);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 14px;
+      color: var(--text);
+      outline: none;
+      font-family: inherit;
+    }
+
+    .text-input:focus {
+      border-color: var(--primary);
+      background: #fff;
+    }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .btn-row.single {
+      grid-template-columns: 1fr;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius-md);
+      padding: 13px 16px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 0.15s, transform 0.1s;
+    }
+
+    .btn-primary:active {
+      background: var(--primary-dark);
+      transform: scale(0.98);
+    }
+
+    .btn-secondary {
+      background: var(--surface-soft);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 13px 14px;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s;
+    }
+
+    .btn-secondary:active {
+      background: #e2e8f0;
+    }
+
+    .btn-danger {
+      background: var(--danger-bg);
+      color: var(--danger);
+      border: 1px solid #fecdd3;
+      border-radius: var(--radius-md);
+      padding: 12px 16px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      width: 100%;
+    }
+
+    /* Expense List */
+    .entry-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .entry-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      background: var(--surface-soft);
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+    }
+
+    .entry-left {
+      min-width: 0;
+      flex: 1;
+      cursor: pointer;
+    }
+    .entry-item:active {
+      background: #f1f5f9;
+    }
+
+    .entry-note {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .entry-time {
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .entry-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .entry-amount {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--danger);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .entry-del {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      border: none;
+      background: #fee2e2;
+      color: #dc2626;
+      font-size: 16px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      line-height: 1;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 18px 12px;
+      color: var(--text-muted);
+      font-size: 13.5px;
+      background: var(--surface-soft);
+      border-radius: var(--radius-md);
+      border: 1px dashed var(--border);
+    }
+
+    /* Calendar Grid */
+    .view-toggle {
+      display: inline-flex;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 2px;
+    }
+    .view-toggle-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .view-toggle-btn.active {
+      background: var(--primary);
+      color: #fff;
+    }
+    .cal-range-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .cal-weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+      margin-bottom: 4px;
+      text-align: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 5px;
+    }
+    .cal-cell-empty {
+      min-height: 50px;
+    }
+    .cal-cell {
+      min-height: 52px;
+      border-radius: 11px;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      padding: 4px 2px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      transition: transform 0.1s, border-color 0.12s;
+      position: relative;
+      font-family: inherit;
+    }
+    .cal-cell:active {
+      transform: scale(0.94);
+    }
+    .cal-cell.saved {
+      background: var(--good-bg);
+      border-color: #a7f3d0;
+    }
+    .cal-cell.spent-pool {
+      background: var(--primary-soft);
+      border-color: #cbd5e1;
+    }
+    .cal-cell.over {
+      background: var(--danger-bg);
+      border-color: #fecdd3;
+    }
+    .cal-cell.selected {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px rgba(15, 23, 42, 0.12);
+      background: var(--primary-soft);
+    }
+    .cal-day-num {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.1;
+    }
+    .cal-cell.selected .cal-day-num {
+      color: var(--primary-dark);
+    }
+    .cal-date-sub {
+      font-size: 9px;
+      color: var(--text-muted);
+      line-height: 1;
+      margin-top: 1px;
+    }
+    .cal-amt {
+      font-size: 9.5px;
+      font-weight: 700;
+      line-height: 1.1;
+      font-variant-numeric: tabular-nums;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .cal-amt.plus { color: var(--good); }
+    .cal-amt.minus { color: var(--danger); }
+    .cal-amt.pool { color: var(--primary-dark); }
+    .cal-amt.zero { color: var(--text-muted); }
+    .cal-dot {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--primary);
+    }
+    .cal-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 10px;
+      font-size: 11px;
+      color: var(--text-muted);
+      justify-content: center;
+    }
+    .cal-legend-item {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .legend-swatch {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      border: 1px solid var(--border);
+    }
+    .legend-swatch.saved { background: var(--good-bg); border-color: #6ee7b7; }
+    .legend-swatch.over { background: var(--danger-bg); border-color: #fda4af; }
+    .legend-swatch.pool { background: var(--primary-soft); border-color: var(--primary); }
+    .legend-swatch.dot { width: 6px; height: 6px; border-radius: 50%; background: var(--primary); border: none; }
+    .cal-detail-card {
+      margin-top: 12px;
+      background: var(--surface-soft);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+    }
+    .cal-detail-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .cal-detail-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .cal-stat-box {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 4px;
+      text-align: center;
+    }
+    .cal-stat-label {
+      font-size: 10.5px;
+      color: var(--text-muted);
+    }
+    .cal-stat-val {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+      margin-top: 1px;
+    }
+    .cal-stat-val.good { color: var(--good); }
+    .cal-stat-val.danger { color: var(--danger); }
+    .cal-preview-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    /* Timeline List */
+    .filter-pills {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin-bottom: 10px;
+      scrollbar-width: none;
+    }
+    .filter-pills::-webkit-scrollbar { display: none; }
+
+    .filter-pill {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text-muted);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .filter-pill.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .timeline-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .day-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 12px;
+      border-radius: var(--radius-md);
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      cursor: pointer;
+      transition: border-color 0.12s, background 0.12s;
+    }
+
+    .day-row.selected {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .day-row-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .day-num-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 14px;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+    .day-row.selected .day-num-badge {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .day-info-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .day-info-sub {
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .day-row-right {
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    .day-spent {
+      font-size: 13.5px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .day-carry {
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      display: inline-block;
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+    .day-carry.plus {
+      background: var(--good-bg);
+      color: var(--good);
+    }
+    .day-carry.minus {
+      background: var(--danger-bg);
+      color: var(--danger);
+    }
+    .day-carry.zero {
+      background: var(--surface-soft);
+      color: var(--text-muted);
+    }
+
+
+
+    /* Salary Allocation */
+    .alloc-bar {
+      display: flex;
+      height: 12px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: var(--border);
+      margin: 10px 0 12px;
+    }
+    .alloc-seg {
+      height: 100%;
+      transition: width 0.25s ease;
+    }
+    .alloc-seg.food { background: #0f766e; }
+    .alloc-seg.travel { background: #1d4ed8; }
+    .alloc-seg.shopping { background: #6d28d9; }
+    .alloc-seg.saving { background: #10b981; }
+    .alloc-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .alloc-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12.5px;
+      font-variant-numeric: tabular-nums;
+    }
+    .alloc-row-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .alloc-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .alloc-dot.food { background: #0f766e; }
+    .alloc-dot.travel { background: #1d4ed8; }
+    .alloc-dot.shopping { background: #6d28d9; }
+    .alloc-dot.saving { background: #10b981; }
+    .alloc-dot.over { background: #e11d48; }
+    .alloc-result {
+      border-radius: 12px;
+      padding: 10px 12px;
+      background: var(--good-bg);
+      border: 1px solid #a7f3d0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 700;
+      color: #065f46;
+      margin-bottom: 12px;
+    }
+    .alloc-result.over {
+      background: var(--danger-bg);
+      border-color: #fecdd3;
+      color: var(--danger);
+    }
+    .split-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+    .split-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 8px 4px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      line-height: 1.3;
+      font-family: inherit;
+    }
+    .split-btn small {
+      display: block;
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+    .split-btn:active {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+    }
+    /* Summary Table in Settings */
+    .env-summary-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .env-summary-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      background: var(--surface-soft);
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      cursor: pointer;
+    }
+    .env-summary-row.active {
+      border-color: var(--primary);
+      background: #fff;
+    }
+    .env-sum-name {
+      font-size: 13.5px;
+      font-weight: 700;
+    }
+    .env-sum-mode {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+    .env-sum-right {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+    .env-sum-left {
+      font-size: 14px;
+      font-weight: 800;
+    }
+    .env-sum-of {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    /* Settings Form */
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+
+    .form-control {
+      width: 100%;
+      border: 1.5px solid var(--border);
+      background: var(--surface-soft);
+      border-radius: var(--radius-sm);
+      padding: 11px 12px;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text);
+      outline: none;
+      font-family: inherit;
+    }
+    .form-control:focus {
+      border-color: var(--primary);
+      background: #fff;
+    }
+
+    .preset-row {
+      display: flex;
+      gap: 6px;
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+
+    .preset-pill {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      border-radius: 8px;
+      padding: 6px 11px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .preset-pill.active {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary-dark);
+    }
+
+    .preview-box {
+      background: var(--surface-soft);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .preview-box-label {
+      font-size: 13px;
+      color: var(--text);
+      font-weight: 600;
+    }
+    .preview-box-val {
+      font-size: 19px;
+      font-weight: 800;
+      color: var(--primary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hint-box {
+      background: var(--surface-soft);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      line-height: 1.55;
+    }
+
+    /* Bottom Navigation (thumb-friendly mobile nav) */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      padding: 7px 10px calc(7px + var(--safe-bottom));
+      z-index: 50;
+    }
+
+    .nav-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 6px 4px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: color 0.15s, background 0.15s;
+      font-family: inherit;
+    }
+
+    .nav-btn.active {
+      color: var(--primary-dark);
+      background: var(--primary-soft);
+    }
+
+    .nav-btn svg {
+      width: 21px;
+      height: 21px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-20px);
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 100;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+      white-space: nowrap;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.5);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 90;
+    }
+    .modal-backdrop.open {
+      display: flex;
+    }
+    .modal-card {
+      width: 100%;
+      max-width: 360px;
+      background: #fff;
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.25);
+    }
+    .modal-title {
+      font-size: 17px;
+      font-weight: 800;
+      margin: 0 0 6px;
+    }
+    .modal-desc {
+      font-size: 13.5px;
+      color: var(--text-muted);
+      margin: 0 0 16px;
+      line-height: 1.5;
+    }
+
+    .backup-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .backup-textarea {
+      width: 100%;
+      min-height: 110px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-soft);
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      color: var(--text);
+      resize: vertical;
+      margin-bottom: 12px;
+      outline: none;
+    }
+    .backup-textarea:focus {
+      border-color: var(--primary);
+      background: #fff;
+    }
+    .modal-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+  </style>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <meta name="apple-mobile-web-app-title" content="ทบงบรายวัน" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header & Hero -->
+    <header class="topbar">
+      <!-- Multi-Envelope Switcher -->
+      <div class="env-bar" role="tablist" aria-label="เลือกซองงบประมาณ" id="envBar">
+        <button type="button" class="env-pill active" data-env="food">
+          <span>🍜 ค่ากิน</span>
+          <span class="env-mode-tag">ทบรายวัน</span>
+        </button>
+        <button type="button" class="env-pill" data-env="travel">
+          <span>⛽ น้ำมัน/เดินทาง</span>
+          <span class="env-mode-tag">ไม่ทบยอด</span>
+        </button>
+        <button type="button" class="env-pill" data-env="shopping">
+          <span>🛍️ ช็อปปิ้ง</span>
+          <span class="env-mode-tag">ไม่ทบยอด</span>
+        </button>
+      </div>
+
+      <div class="topbar-row">
+        <div class="brand">
+          <div class="brand-icon" id="headerEnvIcon" aria-hidden="true">🍜</div>
+          <div style="min-width:0;">
+            <div class="brand-title" id="headerBudgetName">งบค่ากินรายวัน</div>
+            <div class="brand-sub" id="headerBaseInfo">งบ ฿3,100 • 31 วัน (งบพื้นฐาน ฿100/วัน)</div>
+          </div>
+        </div>
+        <div class="day-pill-nav" aria-label="เลือกวัน">
+          <button type="button" class="day-nav-btn" id="prevDayBtn" aria-label="วันก่อนหน้า">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+          </button>
+          <span class="day-nav-label" id="dayNavLabel">วันที่ 1/31</span>
+          <button type="button" class="day-nav-btn" id="nextDayBtn" aria-label="วันถัดไป">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="hero-panel">
+        <div class="hero-date">
+          <span class="hero-status-dot" id="heroDot"></span>
+          <span id="heroDateLabel">วันที่ 1</span>
+        </div>
+        <div class="hero-amount-label" id="heroAmountLabel">ใช้ได้อีกวันนี้ (รวมยอดทบแล้ว)</div>
+        <div class="hero-amount" id="heroRemaining">฿100</div>
+        <div class="hero-sub-hint" id="heroHint">ถ้าไม่ใช้เลย วันพรุ่งนี้จะมีงบ ฿200</div>
+
+        <div class="formula-bar">
+          <div class="formula-item">
+            <span class="formula-label" id="formulaCol1Label">งบพื้นฐาน</span>
+            <span class="formula-val" id="formulaCol1Val">฿100</span>
+          </div>
+          <div class="formula-op" id="formulaOp1">+</div>
+          <div class="formula-item">
+            <span class="formula-label" id="formulaCol2Label">ทบจากเมื่อวาน</span>
+            <span class="formula-val" id="formulaCol2Val">฿0</span>
+          </div>
+          <div class="formula-op" id="formulaOp2">−</div>
+          <div class="formula-item">
+            <span class="formula-label" id="formulaCol3Label">ใช้ไปวันนี้</span>
+            <span class="formula-val" id="formulaCol3Val">฿0</span>
+          </div>
+        </div>
+
+        <div class="progress-wrap" aria-label="สัดส่วนการใช้งบ">
+          <div class="progress-fill" id="heroProgress" style="width: 0%;"></div>
+        </div>
+      </div>
+    </header>
+
+
+
+    <!-- Main Content -->
+    <main class="content">
+      <!-- TAB 1: TODAY -->
+      <section class="view active" id="view-today">
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label" id="kpi1Label">งบรวมเหลือ</div>
+            <div class="kpi-val good" id="kpi1Val">฿3,100</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label" id="kpi2Label">ยอดทบยกไปพรุ่งนี้</div>
+            <div class="kpi-val good" id="kpi2Val">฿100</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label" id="kpi3Label">ใช้รวมแล้ว</div>
+            <div class="kpi-val" id="kpi3Val">฿0</div>
+          </div>
+        </div>
+
+        <!-- Quick Add Expense -->
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title" id="addCardTitle">บันทึกค่าใช้จ่าย</h2>
+            <span class="card-badge" id="addCardDayBadge">วันที่ 1</span>
+          </div>
+
+          <form id="expenseForm" autocomplete="off">
+            <div class="amount-input-wrap">
+              <span class="currency-prefix">฿</span>
+              <input
+                type="number"
+                inputmode="decimal"
+                step="any"
+                min="0"
+                id="amountInput"
+                class="amount-input"
+                placeholder="0"
+                aria-label="จำนวนเงิน"
+              />
+            </div>
+
+            <div class="quick-amounts" id="quickAmounts"></div>
+            <div class="note-chips" id="noteChips"></div>
+
+            <input
+              type="text"
+              id="noteInput"
+              class="text-input"
+              placeholder="โน้ตสั้น ๆ (ไม่ใส่ก็ได้)"
+              maxlength="60"
+            />
+
+            <div class="btn-row" id="formBtnRow">
+              <button type="submit" class="btn-primary">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+                <span>บันทึก</span>
+              </button>
+              <button type="button" class="btn-secondary" id="skipDayBtn" title="ไปวันถัดไปเพื่อดูยอดทบ">
+                ข้ามไปพรุ่งนี้ →
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Today's Entries -->
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title" id="entriesTitle">รายการวันที่ 1</h2>
+            <span class="card-badge" id="entriesSumBadge">รวม ฿0</span>
+          </div>
+          <div id="entriesContainer" class="entry-list"></div>
+        </div>
+      </section>
+
+      <!-- TAB 2: TIMELINE / CALENDAR -->
+      <section class="view" id="view-timeline">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title" id="timelineCardTitle">ไทม์ไลน์ทั้งรอบ</h2>
+            <div class="view-toggle" role="group" aria-label="รูปแบบการแสดงผล">
+              <button type="button" class="view-toggle-btn active" id="modeCalendarBtn" data-mode="calendar">ปฏิทิน</button>
+              <button type="button" class="view-toggle-btn" id="modeListBtn" data-mode="list">รายการ</button>
+            </div>
+          </div>
+
+          <div id="calendarViewWrap">
+            <div class="cal-range-title">
+              <span id="calRangeLabel">เดือนนี้</span>
+              <span class="card-badge" id="timelineSummaryBadge">ใช้รวม ฿0</span>
+            </div>
+            <div class="cal-weekdays">
+              <div>อา</div><div>จ</div><div>อ</div><div>พ</div><div>พฤ</div><div>ศ</div><div>ส</div>
+            </div>
+            <div id="calendarGrid" class="cal-grid"></div>
+            <div class="cal-legend" id="calLegend"></div>
+            <div id="calPreviewCard" class="cal-detail-card"></div>
+          </div>
+
+          <div id="listViewWrap" style="display:none;">
+            <div class="filter-pills" id="timelineFilters">
+              <button type="button" class="filter-pill active" data-filter="all">ทั้งหมด</button>
+              <button type="button" class="filter-pill" data-filter="spent">วันที่มีการใช้</button>
+              <button type="button" class="filter-pill" id="filterSavedBtn" data-filter="saved">วันที่ทบเพิ่ม</button>
+              <button type="button" class="filter-pill" id="filterOverBtn" data-filter="over">วันที่ใช้เกิน</button>
+            </div>
+            <div id="timelineContainer" class="timeline-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: SETTINGS -->
+      <section class="view" id="view-settings">
+        <!-- Salary & Allocation -->
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">💰 เงินเดือน & แบ่งสัดส่วน</h2>
+            <span class="card-badge" id="salaryAllocPctBadge">จัดสรร 0%</span>
+          </div>
+
+          <div class="form-group" style="margin-bottom:10px;">
+            <label class="form-label" for="settingSalary">เงินเดือน / รายรับต่อเดือน (บาท)</label>
+            <input type="number" inputmode="decimal" id="settingSalary" class="form-control" min="0" step="any" placeholder="เช่น 15000" />
+            <div class="preset-row">
+              <button type="button" class="preset-pill salary-preset" data-salary="12000">12,000</button>
+              <button type="button" class="preset-pill salary-preset" data-salary="15000">15,000</button>
+              <button type="button" class="preset-pill salary-preset" data-salary="18000">18,000</button>
+              <button type="button" class="preset-pill salary-preset" data-salary="20000">20,000</button>
+              <button type="button" class="preset-pill salary-preset" data-salary="30000">30,000</button>
+            </div>
+          </div>
+
+          <div class="alloc-bar" aria-label="สัดส่วนการแบ่งเงินเดือน">
+            <div class="alloc-seg food" id="allocSegFood" style="width:0%"></div>
+            <div class="alloc-seg travel" id="allocSegTravel" style="width:0%"></div>
+            <div class="alloc-seg shopping" id="allocSegShopping" style="width:0%"></div>
+            <div class="alloc-seg saving" id="allocSegSaving" style="width:0%"></div>
+          </div>
+
+          <div class="alloc-list" id="allocList"></div>
+
+          <div class="alloc-result" id="allocResultBox">
+            <span id="allocResultLabel">เงินเหลือเก็บ / รายจ่ายอื่น</span>
+            <span id="allocResultVal">฿0</span>
+          </div>
+
+          <div class="form-label" style="font-size:12px; color:var(--text-muted); margin-bottom:6px;">แบ่งสัดส่วนอัตโนมัติจากเงินเดือน:</div>
+          <div class="split-grid">
+            <button type="button" class="split-btn" data-food="20" data-travel="10" data-shop="5">
+              สายประหยัด
+              <small>กิน 20 • รถ 10 • ช็อป 5</small>
+            </button>
+            <button type="button" class="split-btn" data-food="25" data-travel="10" data-shop="10">
+              สายสมดุล
+              <small>กิน 25 • รถ 10 • ช็อป 10</small>
+            </button>
+            <button type="button" class="split-btn" data-food="30" data-travel="15" data-shop="15">
+              สายสบาย
+              <small>กิน 30 • รถ 15 • ช็อป 15</small>
+            </button>
+          </div>
+        </div>
+
+        <!-- Overview of All Envelopes -->
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">ภาพรวมทุกซองงบ</h2>
+            <span class="card-badge" id="allEnvLeftBadge">เหลือรวม ฿0</span>
+          </div>
+          <div class="env-summary-list" id="allEnvSummary"></div>
+        </div>
+
+        <!-- Edit Current Envelope -->
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title" id="settingCardTitle">ตั้งค่าซอง: ค่ากิน</h2>
+            <span class="card-badge" id="settingModeBadge">แบบทบรายวัน</span>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="settingName">ชื่อซองงบ</label>
+            <input type="text" id="settingName" class="form-control" maxlength="30" />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="settingBudget">งบรวมของซองนี้ (บาท)</label>
+            <input type="number" inputmode="decimal" id="settingBudget" class="form-control" min="1" step="any" />
+            <div class="preset-row" id="budgetPresetRow"></div>
+          </div>
+
+          <div id="rolloverOnlySettings">
+            <div class="form-group">
+              <label class="form-label" for="settingDays">จำนวนวันในรอบนี้ (ใช้ร่วมทุกซอง)</label>
+              <input type="number" inputmode="numeric" id="settingDays" class="form-control" min="1" max="366" />
+              <div class="preset-row">
+                <button type="button" class="preset-pill" data-days="28">28 วัน</button>
+                <button type="button" class="preset-pill" data-days="29">29 วัน</button>
+                <button type="button" class="preset-pill" data-days="30">30 วัน</button>
+                <button type="button" class="preset-pill" data-days="31">31 วัน</button>
+              </div>
+            </div>
+
+            <div class="preview-box">
+              <span class="preview-box-label">งบพื้นฐานต่อวัน (คงที่)</span>
+              <span class="preview-box-val" id="settingPreviewDaily">฿100</span>
+            </div>
+          </div>
+
+          <div id="poolOnlyNotice" class="hint-box" style="display:none; margin-bottom:14px;">
+            ซองนี้เป็น <strong>แบบไม่ทบยอดรายวัน</strong> — ทุกรายการจะหักออกจากงบรวมของซองนี้ตรง ๆ จนหมดรอบ
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="settingStartDate">วันที่เริ่มรอบ (ใช้ร่วมทุกซอง)</label>
+            <input type="date" id="settingStartDate" class="form-control" />
+          </div>
+
+          <button type="button" class="btn-primary" id="saveSettingsBtn" style="width:100%;">
+            ตกลง กลับไปหน้าวันนี้
+          </button>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">การจัดการข้อมูล</h2>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:10px;">
+            <button type="button" class="btn-secondary" id="copySummaryBtn" style="width:100%;">
+              คัดลอกสรุปยอดทุกซองเก็บไว้ดู / ส่งไลน์
+            </button>
+            <div class="backup-grid">
+              <button type="button" class="btn-secondary" id="exportBackupBtn">
+                ⬇️ สำรองไฟล์ (.json)
+              </button>
+              <button type="button" class="btn-secondary" id="importBackupBtn">
+                ⬆️ กู้คืนจากไฟล์
+              </button>
+            </div>
+            <button type="button" class="btn-secondary" id="pasteImportBtn" style="width:100%; font-size:12.5px; color:var(--text-muted);">
+              📋 คัดลอก / วางโค้ดสำรองข้อมูล (เก็บในโน้ต/ไลน์)
+            </button>
+            <input type="file" id="importFileInput" accept=".json,application/json" style="display:none;" />
+            <button type="button" class="btn-danger" id="resetEnvBtn">
+              ล้างรายการเฉพาะซองนี้
+            </button>
+            <button type="button" class="btn-danger" id="resetAllBtn" style="background:#fff; color:var(--danger);">
+              ล้างรายการทั้งหมดทุกซอง (เริ่มรอบใหม่)
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav" aria-label="เมนูหลัก">
+      <button type="button" class="nav-btn active" data-tab="today">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V19a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"/></svg>
+        <span>วันนี้</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="timeline">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/><path d="M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01"/></svg>
+        <span>ไทม์ไลน์</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="settings">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <span>ตั้งค่า</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Backup Code Modal -->
+  <div class="modal-backdrop" id="backupModal" role="dialog" aria-modal="true" aria-labelledby="backupModalTitle">
+    <div class="modal-card">
+      <h3 class="modal-title" id="backupModalTitle">สำรอง / กู้คืนด้วยโค้ด</h3>
+      <p class="modal-desc" style="margin-bottom:10px;">กดคัดลอกโค้ดด้านล่างไปเก็บไว้ในโน้ตหรือ LINE Keep หรือวางโค้ดเก่าแล้วกดกู้คืนได้เลย</p>
+      <textarea id="backupTextarea" class="backup-textarea" placeholder="วางโค้ด JSON สำรองข้อมูลที่นี่..."></textarea>
+      <div class="backup-grid" style="margin-bottom:8px;">
+        <button type="button" class="btn-secondary" id="copyBackupCodeBtn">คัดลอกโค้ด</button>
+        <button type="button" class="btn-primary" id="applyBackupCodeBtn">กู้คืนข้อมูล</button>
+      </div>
+      <button type="button" class="btn-secondary" id="closeBackupModalBtn" style="width:100%;">ปิดหน้าต่าง</button>
+    </div>
+  </div>
+
+  <!-- Edit Entry Modal -->
+  <div class="modal-backdrop" id="editModal" role="dialog" aria-modal="true" aria-labelledby="editModalTitle">
+    <div class="modal-card">
+      <h3 class="modal-title" id="editModalTitle">แก้ไขรายการ</h3>
+      <form id="editEntryForm" autocomplete="off">
+        <div class="form-group" style="margin-bottom:10px;">
+          <label class="form-label" for="editAmountInput">จำนวนเงิน (บาท)</label>
+          <input type="number" inputmode="decimal" step="any" min="0" id="editAmountInput" class="form-control" required />
+        </div>
+        <div class="form-group" style="margin-bottom:14px;">
+          <label class="form-label" for="editNoteInput">โน้ต / รายการ</label>
+          <input type="text" id="editNoteInput" class="form-control" maxlength="60" placeholder="เช่น ข้าวผัด" />
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-secondary" id="editCancelBtn">ยกเลิก</button>
+          <button type="submit" class="btn-primary">บันทึก</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <!-- Confirm Modal -->
+  <div class="modal-backdrop" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <div class="modal-card">
+      <h3 class="modal-title" id="confirmTitle">ยืนยันการล้างข้อมูล?</h3>
+      <p class="modal-desc" id="confirmDesc">รายการค่าใช้จ่ายจะถูกลบออก แต่การตั้งค่างบประมาณจะยังอยู่เหมือนเดิม</p>
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary" id="confirmCancelBtn">ยกเลิก</button>
+        <button type="button" class="btn-primary" id="confirmOkBtn" style="background:var(--danger);">ล้างข้อมูล</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY_V2 = 'daily_rollover_budget_v2';
+      const STORAGE_KEY_V1 = 'daily_rollover_budget_v1';
+
+      const ENV_META = {
+        food: {
+          icon: '🍜',
+          theme: '',
+          quickAmounts: [20, 40, 50, 60, 100],
+          noteChips: ['มื้อเช้า', 'มื้อเที่ยง', 'มื้อเย็น', 'กาแฟ/น้ำ', 'ขนม', 'วันนี้ไม่ใช้เลย'],
+          budgetPresets: [500, 3100, 6000, 9000, 20000]
+        },
+        travel: {
+          icon: '⛽',
+          theme: 'theme-travel',
+          quickAmounts: [50, 100, 200, 300, 500],
+          noteChips: ['เติมน้ำมัน', 'ทางด่วน', 'ค่าจอดรถ', 'รถไฟฟ้า/วิน', 'ดูแลรถ'],
+          budgetPresets: [500, 1000, 1500, 2000, 3000]
+        },
+        shopping: {
+          icon: '🛍️',
+          theme: 'theme-shopping',
+          quickAmounts: [50, 100, 200, 500, 1000],
+          noteChips: ['ของใช้จำเป็น', 'เสื้อผ้า', 'สกินแคร์', 'สั่งออนไลน์', 'ของขวัญ'],
+          budgetPresets: [500, 1000, 2000, 3000, 5000]
+        }
+      };
+
+      function getTodayISO() {
+        const d = new Date();
+        return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+      }
+
+      function createDefaultEnvelopes() {
+        return {
+          food: {
+            id: 'food',
+            name: 'ค่ากิน',
+            mode: 'rollover',
+            totalBudget: 3100,
+            entries: {}
+          },
+          travel: {
+            id: 'travel',
+            name: 'ค่าน้ำมัน/เดินทาง',
+            mode: 'pool',
+            totalBudget: 1500,
+            entries: {}
+          },
+          shopping: {
+            id: 'shopping',
+            name: 'ค่าช็อปปิ้ง',
+            mode: 'pool',
+            totalBudget: 1000,
+            entries: {}
+          }
+        };
+      }
+
+      function loadState() {
+        try {
+          const rawV2 = localStorage.getItem(STORAGE_KEY_V2);
+          if (rawV2) {
+            const p = JSON.parse(rawV2);
+            const defs = createDefaultEnvelopes();
+            const envs = {};
+            ['food', 'travel', 'shopping'].forEach(function (id) {
+              const src = p.envelopes && p.envelopes[id];
+              envs[id] = {
+                id: id,
+                name: src && typeof src.name === 'string' && src.name.trim() ? src.name.trim() : defs[id].name,
+                mode: defs[id].mode,
+                totalBudget: src && Number(src.totalBudget) > 0 ? Number(src.totalBudget) : defs[id].totalBudget,
+                entries: src && src.entries && typeof src.entries === 'object' ? src.entries : {}
+              };
+            });
+            return {
+              activeEnv: envs[p.activeEnv] ? p.activeEnv : 'food',
+              salary: Number(p.salary) >= 0 ? Number(p.salary) : 15000,
+              totalDays: Number(p.totalDays) >= 1 ? Math.round(Number(p.totalDays)) : 31,
+              startDate: typeof p.startDate === 'string' && p.startDate ? p.startDate : getTodayISO(),
+              selectedDay: Number(p.selectedDay) >= 1 ? Math.round(Number(p.selectedDay)) : 1,
+              activeTab: 'today',
+              timelineFilter: 'all',
+              timelineMode: p.timelineMode === 'list' ? 'list' : 'calendar',
+              envelopes: envs
+            };
+          }
+
+          // Migrate smoothly from v1 if present
+          const rawV1 = localStorage.getItem(STORAGE_KEY_V1);
+          const defs = createDefaultEnvelopes();
+          if (rawV1) {
+            const v1 = JSON.parse(rawV1);
+            if (typeof v1.name === 'string' && v1.name.trim()) defs.food.name = v1.name.trim();
+            if (Number(v1.totalBudget) > 0) defs.food.totalBudget = Number(v1.totalBudget);
+            if (v1.entries && typeof v1.entries === 'object') defs.food.entries = v1.entries;
+            return {
+              activeEnv: 'food',
+              salary: 15000,
+              totalDays: Number(v1.totalDays) >= 1 ? Math.round(Number(v1.totalDays)) : 31,
+              startDate: typeof v1.startDate === 'string' && v1.startDate ? v1.startDate : getTodayISO(),
+              selectedDay: Number(v1.selectedDay) >= 1 ? Math.round(Number(v1.selectedDay)) : 1,
+              activeTab: 'today',
+              timelineFilter: 'all',
+              timelineMode: v1.timelineMode === 'list' ? 'list' : 'calendar',
+              envelopes: defs
+            };
+          }
+        } catch (e) {
+          // ignore
+        }
+
+        return {
+          activeEnv: 'food',
+          salary: 15000,
+          totalDays: 31,
+          startDate: getTodayISO(),
+          selectedDay: 1,
+          activeTab: 'today',
+          timelineFilter: 'all',
+          timelineMode: 'calendar',
+          envelopes: createDefaultEnvelopes()
+        };
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY_V2, JSON.stringify({
+            activeEnv: state.activeEnv,
+            salary: state.salary,
+            totalDays: state.totalDays,
+            startDate: state.startDate,
+            selectedDay: state.selectedDay,
+            timelineMode: state.timelineMode,
+            envelopes: state.envelopes
+          }));
+        } catch (e) {
+          // ignore
+        }
+      }
+
+      let state = loadState();
+      if (state.selectedDay > state.totalDays) state.selectedDay = state.totalDays;
+      let pendingResetMode = null; // 'single' | 'all'
+
+      const THAI_MONTHS_SHORT = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+      const THAI_DAYS_SHORT = ['อา.', 'จ.', 'อ.', 'พ.', 'พฤ.', 'ศ.', 'ส.'];
+
+      function getCurrentEnv() {
+        return state.envelopes[state.activeEnv] || state.envelopes.food;
+      }
+
+      function getDateObjForDay(dayNum) {
+        if (!state.startDate) return null;
+        const parts = state.startDate.split('-').map(Number);
+        if (parts.length !== 3 || parts.some(isNaN)) return null;
+        return new Date(parts[0], parts[1] - 1, parts[2] + (dayNum - 1));
+      }
+
+      function formatDateForDay(dayNum) {
+        const dt = getDateObjForDay(dayNum);
+        if (!dt) return 'วันที่ ' + dayNum;
+        return THAI_DAYS_SHORT[dt.getDay()] + ' ' + dt.getDate() + ' ' + THAI_MONTHS_SHORT[dt.getMonth()];
+      }
+
+      function fmtMoney(val, showSign) {
+        const num = Number(val) || 0;
+        const abs = Math.abs(num);
+        const isWhole = Math.abs(abs - Math.round(abs)) < 0.005;
+        const formatted = abs.toLocaleString('th-TH', {
+          minimumFractionDigits: isWhole ? 0 : 2,
+          maximumFractionDigits: isWhole ? 0 : 2
+        });
+        if (showSign) {
+          if (num > 0.004) return '+฿' + formatted;
+          if (num < -0.004) return '-฿' + formatted;
+          return '฿0';
+        }
+        return (num < -0.004 ? '-฿' : '฿') + formatted;
+      }
+
+      function fmtCompactMoney(val, forceMinus) {
+        const num = Number(val) || 0;
+        const abs = Math.abs(num);
+        if (abs < 0.005) return '0';
+        const str = abs >= 1000
+          ? (abs / 1000).toFixed(abs % 1000 === 0 ? 0 : 1) + 'k'
+          : (Math.abs(abs - Math.round(abs)) < 0.005 ? String(Math.round(abs)) : abs.toFixed(0));
+        if (forceMinus) return '-' + str;
+        return (num > 0 ? '+' : '-') + str;
+      }
+
+      function getDayEntries(env, dayNum) {
+        const list = env.entries[String(dayNum)];
+        return Array.isArray(list) ? list : [];
+      }
+
+      function getDaySpent(env, dayNum) {
+        return getDayEntries(env, dayNum).reduce(function (sum, item) {
+          return sum + (Number(item.amount) || 0);
+        }, 0);
+      }
+
+      function computeSchedule(env) {
+        const baseDaily = env.totalBudget / state.totalDays;
+        const days = [];
+        let carryIn = 0;
+        let totalSpentAll = 0;
+
+        for (let d = 1; d <= state.totalDays; d++) {
+          const spent = getDaySpent(env, d);
+          totalSpentAll += spent;
+          if (env.mode === 'rollover') {
+            const available = baseDaily + carryIn;
+            const remaining = available - spent;
+            days.push({
+              day: d,
+              dateLabel: formatDateForDay(d),
+              baseDaily: baseDaily,
+              carryIn: carryIn,
+              available: available,
+              spent: spent,
+              remaining: remaining,
+              hasEntries: getDayEntries(env, d).length > 0
+            });
+            carryIn = remaining;
+          } else {
+            const poolLeftAfter = env.totalBudget - totalSpentAll;
+            days.push({
+              day: d,
+              dateLabel: formatDateForDay(d),
+              baseDaily: 0,
+              carryIn: 0,
+              available: env.totalBudget - (totalSpentAll - spent),
+              spent: spent,
+              remaining: poolLeftAfter,
+              hasEntries: getDayEntries(env, d).length > 0
+            });
+          }
+        }
+
+        return {
+          baseDaily: baseDaily,
+          days: days,
+          totalSpentAll: totalSpentAll,
+          totalLeftAll: env.totalBudget - totalSpentAll
+        };
+      }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          el.classList.remove('show');
+        }, 2100);
+      }
+
+      function renderQuickControls(env) {
+        const meta = ENV_META[env.id] || ENV_META.food;
+        const qa = document.getElementById('quickAmounts');
+        qa.innerHTML = '';
+        meta.quickAmounts.forEach(function (amt) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'chip-btn';
+          btn.textContent = '+' + amt;
+          btn.addEventListener('click', function () {
+            const input = document.getElementById('amountInput');
+            const cur = Number(input.value) || 0;
+            input.value = cur + amt;
+            input.focus();
+          });
+          qa.appendChild(btn);
+        });
+
+        const nc = document.getElementById('noteChips');
+        const noteInputVal = document.getElementById('noteInput').value;
+        nc.innerHTML = '';
+        // One-tap instant ฿0 button right at the start for rollover convenience
+        if (env.mode === 'rollover') {
+          const zBtn = document.createElement('button');
+          zBtn.type = 'button';
+          zBtn.className = 'note-chip zero-instant';
+          zBtn.textContent = '✓ ไม่ใช้ (฿0)';
+          zBtn.addEventListener('click', function () {
+            addEntry(0, 'วันนี้ไม่ใช้เลย');
+          });
+          nc.appendChild(zBtn);
+        }
+
+        meta.noteChips.forEach(function (label) {
+          if (label === 'วันนี้ไม่ใช้เลย') return;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'note-chip' + (noteInputVal === label ? ' selected' : '');
+          btn.textContent = label;
+          btn.addEventListener('click', function () {
+            const noteInput = document.getElementById('noteInput');
+            if (noteInput.value === label) {
+              noteInput.value = '';
+            } else {
+              noteInput.value = label;
+            }
+            nc.querySelectorAll('.note-chip:not(.zero-instant)').forEach(function (c) {
+              c.classList.toggle('selected', c.textContent === noteInput.value);
+            });
+          });
+          nc.appendChild(btn);
+        });
+
+        const pr = document.getElementById('budgetPresetRow');
+        pr.innerHTML = '';
+        meta.budgetPresets.forEach(function (amt) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'preset-pill' + (Number(env.totalBudget) === amt ? ' active' : '');
+          btn.textContent = amt.toLocaleString('th-TH');
+          btn.addEventListener('click', function () {
+            document.getElementById('settingBudget').value = amt;
+            applySettingsLive();
+            showToast('ปรับงบ ' + env.name + ' เป็น ' + fmtMoney(amt) + ' แล้ว');
+          });
+          pr.appendChild(btn);
+        });
+      }
+
+      function render() {
+        const env = getCurrentEnv();
+        const meta = ENV_META[env.id] || ENV_META.food;
+        const isRollover = env.mode === 'rollover';
+        const sched = computeSchedule(env);
+        const current = sched.days[state.selectedDay - 1] || sched.days[0];
+
+        // Theme color
+        document.body.className = meta.theme;
+
+        // Envelope switcher pills
+        document.querySelectorAll('.env-pill').forEach(function (pill) {
+          const pid = pill.getAttribute('data-env');
+          pill.classList.toggle('active', pid === env.id);
+          const eObj = state.envelopes[pid];
+          const eMeta = ENV_META[pid];
+          pill.querySelector('span').textContent = eMeta.icon + ' ' + eObj.name;
+        });
+
+        // Header
+        document.getElementById('headerEnvIcon').textContent = meta.icon;
+        document.getElementById('headerBudgetName').textContent = env.name;
+        if (isRollover) {
+          document.getElementById('headerBaseInfo').textContent =
+            'งบ ' + fmtMoney(env.totalBudget) + ' • ' + state.totalDays + ' วัน (งบพื้นฐาน ' + fmtMoney(sched.baseDaily) + '/วัน)';
+        } else {
+          document.getElementById('headerBaseInfo').textContent =
+            'งบรวม ' + fmtMoney(env.totalBudget) + ' • แบบไม่ทบยอดรายวัน';
+        }
+        document.getElementById('dayNavLabel').textContent = 'วันที่ ' + state.selectedDay + '/' + state.totalDays;
+        document.getElementById('prevDayBtn').disabled = state.selectedDay <= 1;
+        document.getElementById('nextDayBtn').disabled = state.selectedDay >= state.totalDays;
+
+        // Hero Panel
+        document.getElementById('heroDateLabel').textContent = 'วันที่ ' + current.day + ' • ' + current.dateLabel;
+        const remEl = document.getElementById('heroRemaining');
+        const heroDot = document.getElementById('heroDot');
+        const progressEl = document.getElementById('heroProgress');
+        const hintEl = document.getElementById('heroHint');
+        const amountLabelEl = document.getElementById('heroAmountLabel');
+
+        heroDot.className = 'hero-status-dot';
+        progressEl.className = 'progress-fill';
+
+        if (isRollover) {
+          remEl.textContent = fmtMoney(current.remaining);
+          remEl.classList.toggle('negative', current.remaining < -0.004);
+          const ratio = current.available > 0 ? Math.min(100, (current.spent / current.available) * 100) : (current.spent > 0 ? 100 : 0);
+          progressEl.style.width = Math.max(0, ratio) + '%';
+
+          if (current.remaining < -0.004) {
+            amountLabelEl.textContent = 'ใช้เกินงบวันนี้ไป';
+            heroDot.classList.add('danger');
+            progressEl.classList.add('danger');
+            hintEl.textContent = state.selectedDay < state.totalDays
+              ? ('พรุ่งนี้จะถูกหักออก เหลืองบ ' + fmtMoney(sched.baseDaily + current.remaining))
+              : ('เกินงบรวมของซองนี้ไป ' + fmtMoney(Math.abs(current.remaining)));
+          } else {
+            amountLabelEl.textContent = 'ใช้ได้อีกวันนี้ (รวมยอดทบแล้ว)';
+            if (current.available > 0 && current.remaining / current.available < 0.25) {
+              heroDot.classList.add('warn');
+              progressEl.classList.add('warn');
+            }
+            if (state.selectedDay < state.totalDays) {
+              const nextAvail = sched.baseDaily + current.remaining;
+              hintEl.textContent = current.spent === 0
+                ? ('ถ้าวันนี้ไม่ใช้เลย พรุ่งนี้จะมีงบ ' + fmtMoney(nextAvail))
+                : ('เหลือ ' + fmtMoney(current.remaining) + ' ทบไปพรุ่งนี้ได้ ' + fmtMoney(nextAvail));
+            } else {
+              hintEl.textContent = 'วันสุดท้ายของรอบ! เหลือเก็บ ' + fmtMoney(current.remaining);
+            }
+          }
+
+          document.getElementById('formulaCol1Label').textContent = 'งบพื้นฐาน';
+          document.getElementById('formulaCol1Val').textContent = fmtMoney(current.baseDaily);
+          document.getElementById('formulaOp1').textContent = '+';
+          document.getElementById('formulaCol2Label').textContent =
+            current.day === 1 ? 'ยอดทบเริ่มต้น' : (current.carryIn < -0.004 ? 'หักจากวันก่อน' : 'ทบจากวันก่อน');
+          document.getElementById('formulaCol2Val').textContent = fmtMoney(current.carryIn, true);
+          document.getElementById('formulaOp2').textContent = '−';
+          document.getElementById('formulaCol3Label').textContent = 'ใช้ไปวันนี้';
+          document.getElementById('formulaCol3Val').textContent = fmtMoney(current.spent);
+
+          // KPIs for rollover
+          document.getElementById('kpi1Label').textContent = 'งบรวมเหลือ';
+          const k1 = document.getElementById('kpi1Val');
+          k1.textContent = fmtMoney(sched.totalLeftAll);
+          k1.className = 'kpi-val ' + (sched.totalLeftAll < -0.004 ? 'danger' : 'good');
+
+          document.getElementById('kpi2Label').textContent = 'ยอดทบยกไปพรุ่งนี้';
+          const k2 = document.getElementById('kpi2Val');
+          k2.textContent = fmtMoney(current.remaining, true);
+          k2.className = 'kpi-val ' + (current.remaining > 0.004 ? 'good' : (current.remaining < -0.004 ? 'danger' : ''));
+
+          document.getElementById('kpi3Label').textContent = 'ใช้รวมแล้ว';
+          const k3 = document.getElementById('kpi3Val');
+          k3.textContent = fmtMoney(sched.totalSpentAll);
+          k3.className = 'kpi-val';
+        } else {
+          // Pool mode (NO ROLLOVER)
+          remEl.textContent = fmtMoney(sched.totalLeftAll);
+          remEl.classList.toggle('negative', sched.totalLeftAll < -0.004);
+          const ratio = env.totalBudget > 0 ? Math.min(100, (sched.totalSpentAll / env.totalBudget) * 100) : (sched.totalSpentAll > 0 ? 100 : 0);
+          progressEl.style.width = Math.max(0, ratio) + '%';
+
+          if (sched.totalLeftAll < -0.004) {
+            amountLabelEl.textContent = 'ใช้เกินงบซองนี้ไปแล้ว';
+            heroDot.classList.add('danger');
+            progressEl.classList.add('danger');
+            hintEl.textContent = 'เกินงบที่ตั้งไว้ ' + fmtMoney(Math.abs(sched.totalLeftAll));
+          } else {
+            amountLabelEl.textContent = 'คงเหลือในซอง (หักตรงไม่ทบยอด)';
+            if (env.totalBudget > 0 && sched.totalLeftAll / env.totalBudget < 0.25) {
+              heroDot.classList.add('warn');
+              progressEl.classList.add('warn');
+            }
+            hintEl.textContent = 'ใช้ไปทั้งหมด ' + Math.round(ratio) + '% ของงบ ' + fmtMoney(env.totalBudget);
+          }
+
+          document.getElementById('formulaCol1Label').textContent = 'งบตั้งต้น';
+          document.getElementById('formulaCol1Val').textContent = fmtMoney(env.totalBudget);
+          document.getElementById('formulaOp1').textContent = '−';
+          document.getElementById('formulaCol2Label').textContent = 'ใช้รวมแล้ว';
+          document.getElementById('formulaCol2Val').textContent = fmtMoney(sched.totalSpentAll);
+          document.getElementById('formulaOp2').textContent = '=';
+          document.getElementById('formulaCol3Label').textContent = 'คงเหลือ';
+          document.getElementById('formulaCol3Val').textContent = fmtMoney(sched.totalLeftAll);
+
+          // KPIs for pool mode
+          document.getElementById('kpi1Label').textContent = 'งบตั้งต้น';
+          const k1 = document.getElementById('kpi1Val');
+          k1.textContent = fmtMoney(env.totalBudget);
+          k1.className = 'kpi-val';
+
+          document.getElementById('kpi2Label').textContent = 'ใช้ไปวันนี้';
+          const k2 = document.getElementById('kpi2Val');
+          k2.textContent = fmtMoney(current.spent);
+          k2.className = 'kpi-val ' + (current.spent > 0 ? 'danger' : '');
+
+          document.getElementById('kpi3Label').textContent = 'ใช้รวมทั้งซอง';
+          const k3 = document.getElementById('kpi3Val');
+          k3.textContent = fmtMoney(sched.totalSpentAll);
+          k3.className = 'kpi-val';
+        }
+
+        // Form area
+        document.getElementById('addCardTitle').textContent = 'บันทึก ' + env.name;
+        document.getElementById('addCardDayBadge').textContent = 'วันที่ ' + current.day;
+        document.getElementById('entriesTitle').textContent = 'รายการ ' + env.name + ' (วันที่ ' + current.day + ')';
+        document.getElementById('entriesSumBadge').textContent = 'รวม ' + fmtMoney(current.spent);
+
+        const skipBtn = document.getElementById('skipDayBtn');
+        const formBtnRow = document.getElementById('formBtnRow');
+        if (isRollover) {
+          skipBtn.style.display = 'inline-block';
+          formBtnRow.classList.remove('single');
+          skipBtn.disabled = state.selectedDay >= state.totalDays;
+          skipBtn.style.opacity = skipBtn.disabled ? '0.45' : '1';
+        } else {
+          skipBtn.style.display = 'none';
+          formBtnRow.classList.add('single');
+        }
+
+        renderQuickControls(env);
+        renderEntries(env, current.day);
+        renderTimeline(env, sched);
+        renderSettings(env, sched.baseDaily);
+
+        // Active Tab
+        document.querySelectorAll('.view').forEach(function (v) {
+          v.classList.toggle('active', v.id === 'view-' + state.activeTab);
+        });
+        document.querySelectorAll('.nav-btn').forEach(function (b) {
+          b.classList.toggle('active', b.getAttribute('data-tab') === state.activeTab);
+        });
+      }
+
+      function renderEntryRow(env, dayNum, item, whiteBg) {
+        const row = document.createElement('div');
+        row.className = 'entry-item';
+        if (whiteBg) row.style.background = '#fff';
+
+        const left = document.createElement('div');
+        left.className = 'entry-left';
+        left.title = 'แตะเพื่อแก้ไขรายการ';
+        left.addEventListener('click', function () {
+          openEditModal(env.id, dayNum, item);
+        });
+        const noteEl = document.createElement('div');
+        noteEl.className = 'entry-note';
+        noteEl.textContent = item.note || 'ค่าใช้จ่าย';
+        const timeEl = document.createElement('div');
+        timeEl.className = 'entry-time';
+        timeEl.textContent = (item.time ? item.time + ' • ' : '') + 'แตะเพื่อแก้ไข';
+        left.appendChild(noteEl);
+        left.appendChild(timeEl);
+
+        const right = document.createElement('div');
+        right.className = 'entry-right';
+        const amtEl = document.createElement('span');
+        amtEl.className = 'entry-amount';
+        const isZero = Math.abs(Number(item.amount) || 0) < 0.005;
+        amtEl.textContent = isZero ? '฿0' : '-' + fmtMoney(item.amount);
+        if (isZero) amtEl.style.color = 'var(--good)';
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'entry-del';
+        delBtn.setAttribute('aria-label', 'ลบรายการ');
+        delBtn.textContent = '×';
+        delBtn.addEventListener('click', function () {
+          deleteEntry(env.id, dayNum, item.id);
+        });
+        right.appendChild(amtEl);
+        right.appendChild(delBtn);
+
+        row.appendChild(left);
+        row.appendChild(right);
+        return row;
+      }
+
+      function renderEntries(env, dayNum) {
+        const container = document.getElementById('entriesContainer');
+        const list = getDayEntries(env, dayNum);
+        if (!list.length) {
+          const msg = env.mode === 'rollover'
+            ? 'ยังไม่มีรายการใช้วันนี้ ✨<br/>ยอดเต็มจะถูกทบไปวันถัดไปอัตโนมัติ'
+            : 'ยังไม่มีรายการจ่ายในซองนี้สำหรับวันนี้';
+          container.innerHTML = '<div class="empty-state">' + msg + '</div>';
+          return;
+        }
+        container.innerHTML = '';
+        list.slice().reverse().forEach(function (item) {
+          container.appendChild(renderEntryRow(env, dayNum, item, false));
+        });
+      }
+
+      function renderTimeline(env, sched) {
+        const isRollover = env.mode === 'rollover';
+        document.getElementById('timelineCardTitle').textContent = 'ปฏิทิน: ' + env.name;
+        document.getElementById('timelineSummaryBadge').textContent = 'ใช้รวม ' + fmtMoney(sched.totalSpentAll);
+
+        document.getElementById('filterSavedBtn').style.display = isRollover ? 'inline-block' : 'none';
+        document.getElementById('filterOverBtn').style.display = isRollover ? 'inline-block' : 'none';
+        if (!isRollover && (state.timelineFilter === 'saved' || state.timelineFilter === 'over')) {
+          state.timelineFilter = 'all';
+        }
+        document.querySelectorAll('.filter-pill').forEach(function (p) {
+          p.classList.toggle('active', p.getAttribute('data-filter') === state.timelineFilter);
+        });
+
+        const isCal = state.timelineMode !== 'list';
+        document.getElementById('calendarViewWrap').style.display = isCal ? 'block' : 'none';
+        document.getElementById('listViewWrap').style.display = isCal ? 'none' : 'block';
+        document.getElementById('modeCalendarBtn').classList.toggle('active', isCal);
+        document.getElementById('modeListBtn').classList.toggle('active', !isCal);
+
+        if (isCal) {
+          renderCalendarGrid(env, sched);
+          return;
+        }
+
+        const container = document.getElementById('timelineContainer');
+        const filter = state.timelineFilter;
+        const filtered = sched.days.filter(function (d) {
+          if (filter === 'spent') return d.spent > 0 || d.hasEntries;
+          if (filter === 'saved') return d.remaining > 0.004 && d.day <= state.selectedDay;
+          if (filter === 'over') return d.remaining < -0.004;
+          return true;
+        });
+
+        if (!filtered.length) {
+          container.innerHTML = '<div class="empty-state">ไม่มีวันที่ตรงกับตัวกรองนี้</div>';
+          return;
+        }
+
+        container.innerHTML = '';
+        filtered.forEach(function (d) {
+          const row = document.createElement('div');
+          row.className = 'day-row' + (d.day === state.selectedDay ? ' selected' : '');
+          row.addEventListener('click', function () {
+            state.selectedDay = d.day;
+            state.activeTab = 'today';
+            saveState();
+            render();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          });
+
+          const left = document.createElement('div');
+          left.className = 'day-row-left';
+
+          const badge = document.createElement('div');
+          badge.className = 'day-num-badge';
+          badge.textContent = d.day;
+
+          const info = document.createElement('div');
+          const title = document.createElement('div');
+          title.className = 'day-info-title';
+          title.textContent = d.dateLabel + (d.day === state.selectedDay ? ' (กำลังดู)' : '');
+          const sub = document.createElement('div');
+          sub.className = 'day-info-sub';
+          sub.textContent = isRollover
+            ? ('งบวันนี้ ' + fmtMoney(d.available) + ' (ทบ ' + fmtMoney(d.carryIn, true) + ')')
+            : ('เหลือในซองหลังวันนี้ ' + fmtMoney(d.remaining));
+          info.appendChild(title);
+          info.appendChild(sub);
+
+          left.appendChild(badge);
+          left.appendChild(info);
+
+          const right = document.createElement('div');
+          right.className = 'day-row-right';
+          const spentEl = document.createElement('div');
+          spentEl.className = 'day-spent';
+          if (d.spent > 0) {
+            spentEl.textContent = 'ใช้ ' + fmtMoney(d.spent);
+            spentEl.style.color = 'var(--text)';
+          } else if (d.hasEntries) {
+            spentEl.textContent = 'บันทึก ฿0';
+            spentEl.style.color = 'var(--good)';
+          } else {
+            spentEl.textContent = 'ยังไม่ใช้';
+            spentEl.style.color = 'var(--text-muted)';
+          }
+
+          if (isRollover) {
+            const carryEl = document.createElement('span');
+            carryEl.className = 'day-carry ' + (d.remaining > 0.004 ? 'plus' : (d.remaining < -0.004 ? 'minus' : 'zero'));
+            carryEl.textContent = d.day < state.totalDays
+              ? 'ทบต่อ ' + fmtMoney(d.remaining, true)
+              : 'เหลือ ' + fmtMoney(d.remaining);
+            right.appendChild(spentEl);
+            right.appendChild(carryEl);
+          } else {
+            right.appendChild(spentEl);
+          }
+
+          row.appendChild(left);
+          row.appendChild(right);
+          container.appendChild(row);
+        });
+      }
+
+      function renderCalendarGrid(env, sched) {
+        const isRollover = env.mode === 'rollover';
+        const legend = document.getElementById('calLegend');
+        if (isRollover) {
+          legend.innerHTML =
+            '<span class="cal-legend-item"><span class="legend-swatch saved"></span>เหลือทบ</span>' +
+            '<span class="cal-legend-item"><span class="legend-swatch over"></span>ใช้เกิน</span>' +
+            '<span class="cal-legend-item"><span class="legend-swatch dot"></span>มีบันทึกแล้ว</span>';
+        } else {
+          legend.innerHTML =
+            '<span class="cal-legend-item"><span class="legend-swatch pool"></span>มีรายการจ่าย</span>' +
+            '<span class="cal-legend-item"><span class="legend-swatch dot"></span>กดดูรายละเอียดด้านล่าง</span>';
+        }
+
+        const grid = document.getElementById('calendarGrid');
+        grid.innerHTML = '';
+
+        const firstDt = getDateObjForDay(1);
+        const lastDt = getDateObjForDay(state.totalDays);
+        if (firstDt && lastDt) {
+          const y1 = firstDt.getFullYear() + 543;
+          const y2 = lastDt.getFullYear() + 543;
+          const m1 = THAI_MONTHS_SHORT[firstDt.getMonth()];
+          const m2 = THAI_MONTHS_SHORT[lastDt.getMonth()];
+          document.getElementById('calRangeLabel').textContent =
+            (m1 === m2 && y1 === y2) ? (m1 + ' ' + y1) : (m1 + ' ' + y1 + ' – ' + m2 + ' ' + y2);
+        } else {
+          document.getElementById('calRangeLabel').textContent = state.totalDays + ' วัน';
+        }
+
+        const leadingEmpty = firstDt ? firstDt.getDay() : 0;
+        for (let i = 0; i < leadingEmpty; i++) {
+          const empty = document.createElement('div');
+          empty.className = 'cal-cell-empty';
+          grid.appendChild(empty);
+        }
+
+        sched.days.forEach(function (d) {
+          const cell = document.createElement('button');
+          cell.type = 'button';
+          let cls = 'cal-cell';
+          if (d.day === state.selectedDay) cls += ' selected';
+          else if (isRollover) {
+            if (d.remaining < -0.004) cls += ' over';
+            else if (d.hasEntries && d.remaining > 0.004) cls += ' saved';
+            else if (!d.hasEntries && d.day < state.selectedDay && d.remaining > 0.004) cls += ' saved';
+          } else {
+            if (d.spent > 0) cls += ' spent-pool';
+          }
+          cell.className = cls;
+
+          const dt = getDateObjForDay(d.day);
+          const dateNum = dt ? dt.getDate() : d.day;
+
+          const numEl = document.createElement('span');
+          numEl.className = 'cal-day-num';
+          numEl.textContent = dateNum;
+
+          const subEl = document.createElement('span');
+          subEl.className = 'cal-date-sub';
+          subEl.textContent = 'ว.' + d.day;
+
+          const amtEl = document.createElement('span');
+          if (isRollover) {
+            const amtClass = d.remaining > 0.004 ? 'plus' : (d.remaining < -0.004 ? 'minus' : 'zero');
+            amtEl.className = 'cal-amt ' + amtClass;
+            amtEl.textContent = d.spent > 0 ? fmtCompactMoney(d.spent, true) : fmtCompactMoney(d.remaining, false);
+          } else {
+            amtEl.className = 'cal-amt ' + (d.spent > 0 ? 'pool' : 'zero');
+            amtEl.textContent = d.spent > 0 ? fmtCompactMoney(d.spent, true) : '-';
+          }
+
+          cell.appendChild(numEl);
+          cell.appendChild(subEl);
+          cell.appendChild(amtEl);
+
+          if (d.hasEntries) {
+            const dot = document.createElement('span');
+            dot.className = 'cal-dot';
+            cell.appendChild(dot);
+          }
+
+          cell.addEventListener('click', function () {
+            state.selectedDay = d.day;
+            saveState();
+            render();
+          });
+
+          grid.appendChild(cell);
+        });
+
+        // Full daily detail card below calendar
+        const cur = sched.days[state.selectedDay - 1] || sched.days[0];
+        const preview = document.getElementById('calPreviewCard');
+        preview.innerHTML = '';
+
+        const head = document.createElement('div');
+        head.className = 'cal-detail-head';
+        const titleWrap = document.createElement('div');
+        titleWrap.style.minWidth = '0';
+        const tEl = document.createElement('div');
+        tEl.className = 'cal-preview-title';
+        tEl.textContent = env.name + ' • วันที่ ' + cur.day + ' (' + cur.dateLabel + ')';
+        titleWrap.appendChild(tEl);
+
+        const goBtn = document.createElement('button');
+        goBtn.type = 'button';
+        goBtn.className = 'btn-primary';
+        goBtn.id = 'calGoTodayBtn';
+        goBtn.style.cssText = 'padding:7px 12px;font-size:12.5px;white-space:nowrap;border-radius:10px;';
+        goBtn.textContent = '+ จดเพิ่ม';
+        goBtn.addEventListener('click', function () {
+          state.activeTab = 'today';
+          render();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+
+        head.appendChild(titleWrap);
+        head.appendChild(goBtn);
+        preview.appendChild(head);
+
+        const stats = document.createElement('div');
+        stats.className = 'cal-detail-stats';
+        const statItems = isRollover ? [
+          { label: 'งบวันนี้', val: fmtMoney(cur.available), cls: '' },
+          { label: 'ใช้ไป', val: fmtMoney(cur.spent), cls: cur.spent > 0 ? 'danger' : '' },
+          {
+            label: cur.day < state.totalDays ? 'ทบไปพรุ่งนี้' : 'เหลือสุทธิ',
+            val: cur.day < state.totalDays ? fmtMoney(cur.remaining, true) : fmtMoney(cur.remaining),
+            cls: cur.remaining > 0.004 ? 'good' : (cur.remaining < -0.004 ? 'danger' : '')
+          }
+        ] : [
+          { label: 'งบซองนี้', val: fmtMoney(env.totalBudget), cls: '' },
+          { label: 'ใช้วันนี้', val: fmtMoney(cur.spent), cls: cur.spent > 0 ? 'danger' : '' },
+          { label: 'คงเหลือในซอง', val: fmtMoney(sched.totalLeftAll), cls: sched.totalLeftAll < -0.004 ? 'danger' : 'good' }
+        ];
+        statItems.forEach(function (st) {
+          const box = document.createElement('div');
+          box.className = 'cal-stat-box';
+          box.innerHTML = '<div class="cal-stat-label">' + st.label + '</div><div class="cal-stat-val ' + st.cls + '">' + st.val + '</div>';
+          stats.appendChild(box);
+        });
+        preview.appendChild(stats);
+
+        const dayEntries = getDayEntries(env, cur.day);
+        if (!dayEntries.length) {
+          const empty = document.createElement('div');
+          empty.className = 'empty-state';
+          empty.style.background = '#fff';
+          empty.textContent = 'ยังไม่มีรายการจ่ายในวันนี้';
+          preview.appendChild(empty);
+        } else {
+          const listEl = document.createElement('div');
+          listEl.className = 'entry-list';
+          dayEntries.slice().reverse().forEach(function (item) {
+            listEl.appendChild(renderEntryRow(env, cur.day, item, true));
+          });
+          preview.appendChild(listEl);
+        }
+      }
+
+      function renderSettings(env, baseDaily) {
+        const isRollover = env.mode === 'rollover';
+        document.getElementById('settingCardTitle').textContent = 'ตั้งค่าซอง: ' + env.name;
+        document.getElementById('settingModeBadge').textContent = isRollover ? 'แบบทบรายวัน' : 'ไม่ทบยอดรายวัน';
+        document.getElementById('rolloverOnlySettings').style.display = isRollover ? 'block' : 'none';
+        document.getElementById('poolOnlyNotice').style.display = isRollover ? 'none' : 'block';
+
+        if (document.activeElement.id !== 'settingName') {
+          document.getElementById('settingName').value = env.name;
+        }
+        if (document.activeElement.id !== 'settingBudget') {
+          document.getElementById('settingBudget').value = env.totalBudget;
+        }
+        if (document.activeElement.id !== 'settingDays') {
+          document.getElementById('settingDays').value = state.totalDays;
+        }
+        if (document.activeElement.id !== 'settingStartDate') {
+          document.getElementById('settingStartDate').value = state.startDate;
+        }
+        document.getElementById('settingPreviewDaily').textContent = fmtMoney(baseDaily);
+
+        document.querySelectorAll('.preset-pill[data-days]').forEach(function (btn) {
+          btn.classList.toggle('active', Number(btn.getAttribute('data-days')) === Number(state.totalDays));
+        });
+
+        // Overview of all envelopes
+        const sumContainer = document.getElementById('allEnvSummary');
+        sumContainer.innerHTML = '';
+        let grandBudget = 0;
+        let grandSpent = 0;
+
+        ['food', 'travel', 'shopping'].forEach(function (id) {
+          const e = state.envelopes[id];
+          const m = ENV_META[id];
+          const sc = computeSchedule(e);
+          grandBudget += e.totalBudget;
+          grandSpent += sc.totalSpentAll;
+
+          const row = document.createElement('div');
+          row.className = 'env-summary-row' + (id === env.id ? ' active' : '');
+          row.addEventListener('click', function () {
+            state.activeEnv = id;
+            saveState();
+            render();
+          });
+
+          const leftColor = sc.totalLeftAll < -0.004 ? 'var(--danger)' : 'var(--good)';
+          row.innerHTML =
+            '<div>' +
+              '<div class="env-sum-name">' + m.icon + ' ' + e.name + '</div>' +
+              '<div class="env-sum-mode">' + (e.mode === 'rollover' ? 'แบบทบยอดรายวัน' : 'ไม่ทบยอด (หักจากงบรวม)') + '</div>' +
+            '</div>' +
+            '<div class="env-sum-right">' +
+              '<div class="env-sum-left" style="color:' + leftColor + '">เหลือ ' + fmtMoney(sc.totalLeftAll) + '</div>' +
+              '<div class="env-sum-of">ใช้ ' + fmtMoney(sc.totalSpentAll) + ' / ' + fmtMoney(e.totalBudget) + '</div>' +
+            '</div>';
+          sumContainer.appendChild(row);
+        });
+
+        const grandLeft = grandBudget - grandSpent;
+        document.getElementById('allEnvLeftBadge').textContent = 'เหลือรวม ' + fmtMoney(grandLeft);
+
+        // Salary & Allocation
+        const salary = Number(state.salary) || 0;
+        if (document.activeElement.id !== 'settingSalary') {
+          document.getElementById('settingSalary').value = salary > 0 ? salary : '';
+        }
+        document.querySelectorAll('.salary-preset').forEach(function (btn) {
+          btn.classList.toggle('active', Number(btn.getAttribute('data-salary')) === salary);
+        });
+
+        const fB = state.envelopes.food.totalBudget;
+        const tB = state.envelopes.travel.totalBudget;
+        const sB = state.envelopes.shopping.totalBudget;
+        const totalAllocated = fB + tB + sB;
+        const unallocated = salary - totalAllocated;
+        const denom = Math.max(salary, totalAllocated, 1);
+
+        document.getElementById('allocSegFood').style.width = ((fB / denom) * 100).toFixed(1) + '%';
+        document.getElementById('allocSegTravel').style.width = ((tB / denom) * 100).toFixed(1) + '%';
+        document.getElementById('allocSegShopping').style.width = ((sB / denom) * 100).toFixed(1) + '%';
+        document.getElementById('allocSegSaving').style.width = (unallocated > 0 ? ((unallocated / denom) * 100).toFixed(1) : 0) + '%';
+
+        const allocPct = salary > 0 ? Math.round((totalAllocated / salary) * 100) : 0;
+        document.getElementById('salaryAllocPctBadge').textContent =
+          salary > 0 ? ('จัดสรร ' + allocPct + '%') : 'ยังไม่ใส่เงินเดือน';
+
+        const allocList = document.getElementById('allocList');
+        allocList.innerHTML = '';
+        [
+          { cls: 'food', label: state.envelopes.food.name, amt: fB },
+          { cls: 'travel', label: state.envelopes.travel.name, amt: tB },
+          { cls: 'shopping', label: state.envelopes.shopping.name, amt: sB }
+        ].forEach(function (item) {
+          const pct = salary > 0 ? Math.round((item.amt / salary) * 100) : 0;
+          const row = document.createElement('div');
+          row.className = 'alloc-row';
+          row.innerHTML =
+            '<span class="alloc-row-left"><span class="alloc-dot ' + item.cls + '"></span>' + item.label + '</span>' +
+            '<span>' + fmtMoney(item.amt) + (salary > 0 ? ' (' + pct + '%)' : '') + '</span>';
+          allocList.appendChild(row);
+        });
+
+        const resBox = document.getElementById('allocResultBox');
+        const resLabel = document.getElementById('allocResultLabel');
+        const resVal = document.getElementById('allocResultVal');
+        if (salary <= 0) {
+          resBox.className = 'alloc-result';
+          resLabel.textContent = 'รวมงบทั้ง 3 ซอง';
+          resVal.textContent = fmtMoney(totalAllocated);
+        } else if (unallocated < -0.004) {
+          resBox.className = 'alloc-result over';
+          resLabel.textContent = 'แบ่งงบเกินเงินเดือน!';
+          resVal.textContent = '-' + fmtMoney(Math.abs(unallocated));
+        } else {
+          const savePct = Math.round((unallocated / salary) * 100);
+          resBox.className = 'alloc-result';
+          resLabel.textContent = 'เหลือเก็บ / รายจ่ายอื่น (' + savePct + '%)';
+          resVal.textContent = fmtMoney(unallocated);
+        }
+      }
+
+      function addEntry(amount, note) {
+        const val = Number(amount);
+        if (isNaN(val) || val < 0) {
+          showToast('กรุณาใส่จำนวนเงินตั้งแต่ 0 บาทขึ้นไป');
+          return;
+        }
+        const env = getCurrentEnv();
+        const key = String(state.selectedDay);
+        if (!Array.isArray(env.entries[key])) env.entries[key] = [];
+        const now = new Date();
+        const timeStr = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0') + ' น.';
+        const cleanAmount = Math.round(val * 100) / 100;
+        const defaultNote = cleanAmount === 0 ? 'ไม่ใช้เงิน' : env.name;
+        env.entries[key].push({
+          id: String(Date.now()) + '_' + Math.random().toString(36).slice(2, 6),
+          amount: cleanAmount,
+          note: (note || '').trim() || defaultNote,
+          time: timeStr
+        });
+        saveState();
+        render();
+        showToast(cleanAmount === 0 ? 'บันทึก ฿0 แล้ว' : 'บันทึก ' + fmtMoney(cleanAmount) + ' ใน ' + env.name + ' แล้ว');
+      }
+
+      function deleteEntry(envId, dayNum, id) {
+        const env = state.envelopes[envId];
+        if (!env) return;
+        const key = String(dayNum);
+        const list = getDayEntries(env, dayNum);
+        env.entries[key] = list.filter(function (i) { return i.id !== id; });
+        if (env.entries[key].length === 0) delete env.entries[key];
+        saveState();
+        render();
+        showToast('ลบรายการแล้ว');
+      }
+
+      function applySettingsLive() {
+        const env = getCurrentEnv();
+        const nameVal = document.getElementById('settingName').value.trim();
+        const b = Number(document.getElementById('settingBudget').value);
+        const d = Math.round(Number(document.getElementById('settingDays').value));
+        const startVal = document.getElementById('settingStartDate').value;
+
+        if (nameVal) env.name = nameVal;
+        if (!isNaN(b) && b > 0) env.totalBudget = b;
+        if (!isNaN(d) && d >= 1 && d <= 366) {
+          state.totalDays = d;
+          if (state.selectedDay > state.totalDays) state.selectedDay = state.totalDays;
+        }
+        if (startVal) state.startDate = startVal;
+
+        saveState();
+        render();
+      }
+
+      // Event Listeners
+      document.querySelectorAll('.env-pill').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          state.activeEnv = btn.getAttribute('data-env');
+          document.getElementById('amountInput').value = '';
+          document.getElementById('noteInput').value = '';
+          saveState();
+          render();
+        });
+      });
+
+      document.getElementById('prevDayBtn').addEventListener('click', function () {
+        if (state.selectedDay > 1) {
+          state.selectedDay--;
+          saveState();
+          render();
+        }
+      });
+
+      document.getElementById('nextDayBtn').addEventListener('click', function () {
+        if (state.selectedDay < state.totalDays) {
+          state.selectedDay++;
+          saveState();
+          render();
+        }
+      });
+
+      document.getElementById('skipDayBtn').addEventListener('click', function () {
+        if (state.selectedDay < state.totalDays) {
+          state.selectedDay++;
+          saveState();
+          render();
+          showToast('เลื่อนมาวันที่ ' + state.selectedDay + ' แล้ว');
+        }
+      });
+
+      document.getElementById('noteInput').addEventListener('input', function (e) {
+        const v = e.target.value;
+        document.querySelectorAll('#noteChips .note-chip').forEach(function (c) {
+          c.classList.toggle('selected', c.textContent === v);
+        });
+      });
+
+      document.getElementById('expenseForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        const amtInput = document.getElementById('amountInput');
+        const noteInput = document.getElementById('noteInput');
+        const raw = amtInput.value.trim();
+        const val = raw === '' ? 0 : Number(raw);
+        if (isNaN(val) || val < 0) {
+          showToast('กรุณาใส่ตัวเลขตั้งแต่ 0 ขึ้นไป');
+          amtInput.focus();
+          return;
+        }
+        addEntry(val, noteInput.value);
+        amtInput.value = '';
+        noteInput.value = '';
+      });
+
+      document.querySelectorAll('.nav-btn[data-tab]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          state.activeTab = btn.getAttribute('data-tab');
+          render();
+          window.scrollTo({ top: 0, behavior: 'instant' });
+        });
+      });
+
+      document.querySelectorAll('.view-toggle-btn[data-mode]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          state.timelineMode = btn.getAttribute('data-mode');
+          saveState();
+          render();
+        });
+      });
+
+      document.querySelectorAll('.filter-pill[data-filter]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          state.timelineFilter = btn.getAttribute('data-filter');
+          render();
+        });
+      });
+
+      document.getElementById('settingSalary').addEventListener('input', function () {
+        const val = Number(this.value);
+        state.salary = !isNaN(val) && val >= 0 ? val : 0;
+        saveState();
+        render();
+      });
+
+      document.querySelectorAll('.salary-preset').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const val = Number(btn.getAttribute('data-salary'));
+          state.salary = val;
+          document.getElementById('settingSalary').value = val;
+          saveState();
+          render();
+          showToast('ตั้งเงินเดือน ' + fmtMoney(val) + ' แล้ว');
+        });
+      });
+
+      document.querySelectorAll('.split-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const salary = Number(state.salary) || 0;
+          if (salary <= 0) {
+            showToast('กรุณาใส่เงินเดือนก่อนนะครับ');
+            document.getElementById('settingSalary').focus();
+            return;
+          }
+          const pFood = Number(btn.getAttribute('data-food'));
+          const pTravel = Number(btn.getAttribute('data-travel'));
+          const pShop = Number(btn.getAttribute('data-shop'));
+          state.envelopes.food.totalBudget = Math.round((salary * pFood / 100) / 10) * 10;
+          state.envelopes.travel.totalBudget = Math.round((salary * pTravel / 100) / 10) * 10;
+          state.envelopes.shopping.totalBudget = Math.round((salary * pShop / 100) / 10) * 10;
+          saveState();
+          render();
+          showToast('แบ่งงบจากเงินเดือน ' + fmtMoney(salary) + ' แล้ว!');
+        });
+      });
+
+      document.getElementById('settingName').addEventListener('input', applySettingsLive);
+      document.getElementById('settingBudget').addEventListener('input', applySettingsLive);
+      document.getElementById('settingDays').addEventListener('input', applySettingsLive);
+      document.getElementById('settingStartDate').addEventListener('change', applySettingsLive);
+
+      document.querySelectorAll('.preset-pill[data-days]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          document.getElementById('settingDays').value = btn.getAttribute('data-days');
+          applySettingsLive();
+          showToast('ปรับจำนวนวันเป็น ' + state.totalDays + ' วันแล้ว');
+        });
+      });
+
+      document.getElementById('saveSettingsBtn').addEventListener('click', function () {
+        const budget = Number(document.getElementById('settingBudget').value);
+        if (!budget || budget <= 0) {
+          showToast('งบรวมต้องมากกว่า 0 บาท');
+          return;
+        }
+        applySettingsLive();
+        state.activeTab = 'today';
+        render();
+        window.scrollTo({ top: 0, behavior: 'instant' });
+        const env = getCurrentEnv();
+        showToast(env.mode === 'rollover'
+          ? 'อัปเดต ' + env.name + ' แล้ว! (พื้นฐาน ' + fmtMoney(env.totalBudget / state.totalDays) + '/วัน)'
+          : 'อัปเดต ' + env.name + ' เป็น ' + fmtMoney(env.totalBudget) + ' แล้ว');
+      });
+
+      document.getElementById('copySummaryBtn').addEventListener('click', function () {
+        let lines = ['📊 สรุปงบประมาณทั้ง 3 ซอง'];
+        if (Number(state.salary) > 0) {
+          lines.push('💰 เงินเดือน: ' + fmtMoney(state.salary));
+        }
+        let gBudget = 0;
+        let gSpent = 0;
+        ['food', 'travel', 'shopping'].forEach(function (id) {
+          const e = state.envelopes[id];
+          const sc = computeSchedule(e);
+          gBudget += e.totalBudget;
+          gSpent += sc.totalSpentAll;
+          const modeLabel = e.mode === 'rollover' ? 'ทบรายวัน' : 'ไม่ทบยอด';
+          lines.push(ENV_META[id].icon + ' ' + e.name + ' (' + modeLabel + '): ใช้ ' + fmtMoney(sc.totalSpentAll) + ' / ' + fmtMoney(e.totalBudget) + ' • เหลือ ' + fmtMoney(sc.totalLeftAll));
+        });
+        lines.push('—');
+        lines.push('รวมทุกซอง: ใช้ ' + fmtMoney(gSpent) + ' / ' + fmtMoney(gBudget) + ' • เหลือ ' + fmtMoney(gBudget - gSpent));
+        if (Number(state.salary) > 0) {
+          lines.push('เหลือเก็บ/รายจ่ายอื่น: ' + fmtMoney(state.salary - gBudget));
+        }
+        const text = lines.join('\n');
+
+        function fallbackCopy() {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          try {
+            document.execCommand('copy');
+            showToast('คัดลอกสรุปทุกซองแล้ว!');
+          } catch (err) {
+            showToast('คัดลอกไม่สำเร็จ');
+          }
+          document.body.removeChild(ta);
+        }
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () {
+            showToast('คัดลอกสรุปทุกซองแล้ว!');
+          }).catch(fallbackCopy);
+        } else {
+          fallbackCopy();
+        }
+      });
+
+      function buildBackupPayload() {
+        return {
+          app: 'daily_rollover_budget',
+          version: 2,
+          exportedAt: new Date().toISOString(),
+          activeEnv: state.activeEnv,
+          salary: state.salary,
+          totalDays: state.totalDays,
+          startDate: state.startDate,
+          selectedDay: state.selectedDay,
+          timelineMode: state.timelineMode,
+          envelopes: state.envelopes
+        };
+      }
+
+      function restoreFromPayload(rawText) {
+        let p;
+        try {
+          p = JSON.parse(rawText);
+        } catch (e) {
+          showToast('รูปแบบไฟล์หรือโค้ดไม่ถูกต้อง');
+          return false;
+        }
+        if (!p || typeof p !== 'object' || !p.envelopes || typeof p.envelopes !== 'object') {
+          showToast('ไม่พบข้อมูลซองงบในไฟล์สำรองนี้');
+          return false;
+        }
+        const defs = createDefaultEnvelopes();
+        const envs = {};
+        ['food', 'travel', 'shopping'].forEach(function (id) {
+          const src = p.envelopes[id];
+          envs[id] = {
+            id: id,
+            name: src && typeof src.name === 'string' && src.name.trim() ? src.name.trim() : defs[id].name,
+            mode: defs[id].mode,
+            totalBudget: src && Number(src.totalBudget) > 0 ? Number(src.totalBudget) : defs[id].totalBudget,
+            entries: src && src.entries && typeof src.entries === 'object' ? src.entries : {}
+          };
+        });
+        state.envelopes = envs;
+        state.activeEnv = envs[p.activeEnv] ? p.activeEnv : 'food';
+        state.salary = Number(p.salary) >= 0 ? Number(p.salary) : state.salary;
+        state.totalDays = Number(p.totalDays) >= 1 && Number(p.totalDays) <= 366 ? Math.round(Number(p.totalDays)) : 31;
+        state.startDate = typeof p.startDate === 'string' && p.startDate ? p.startDate : getTodayISO();
+        state.selectedDay = Number(p.selectedDay) >= 1 ? Math.min(state.totalDays, Math.round(Number(p.selectedDay))) : 1;
+        state.timelineMode = p.timelineMode === 'list' ? 'list' : 'calendar';
+        saveState();
+        render();
+        showToast('กู้คืนข้อมูลสำเร็จเรียบร้อย!');
+        return true;
+      }
+
+      document.getElementById('exportBackupBtn').addEventListener('click', function () {
+        const jsonStr = JSON.stringify(buildBackupPayload(), null, 2);
+        const filename = 'budget-backup-' + getTodayISO() + '.json';
+        try {
+          const blob = new Blob([jsonStr], { type: 'application/json;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+          showToast('ดาวน์โหลดไฟล์สำรองแล้ว!');
+        } catch (err) {
+          document.getElementById('backupTextarea').value = jsonStr;
+          document.getElementById('backupModal').classList.add('open');
+          showToast('เปิดหน้าโค้ดสำรองให้แล้ว');
+        }
+      });
+
+      document.getElementById('importBackupBtn').addEventListener('click', function () {
+        const fileInput = document.getElementById('importFileInput');
+        fileInput.value = '';
+        fileInput.click();
+      });
+
+      document.getElementById('importFileInput').addEventListener('change', function (e) {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function (ev) {
+          restoreFromPayload(String(ev.target.result || ''));
+        };
+        reader.onerror = function () {
+          showToast('อ่านไฟล์ไม่สำเร็จ');
+        };
+        reader.readAsText(file, 'utf-8');
+      });
+
+      const backupModal = document.getElementById('backupModal');
+      document.getElementById('pasteImportBtn').addEventListener('click', function () {
+        document.getElementById('backupTextarea').value = JSON.stringify(buildBackupPayload());
+        backupModal.classList.add('open');
+      });
+      document.getElementById('closeBackupModalBtn').addEventListener('click', function () {
+        backupModal.classList.remove('open');
+      });
+      backupModal.addEventListener('click', function (e) {
+        if (e.target === backupModal) backupModal.classList.remove('open');
+      });
+      document.getElementById('copyBackupCodeBtn').addEventListener('click', function () {
+        const ta = document.getElementById('backupTextarea');
+        const txt = ta.value;
+        function fb() {
+          ta.select();
+          try {
+            document.execCommand('copy');
+            showToast('คัดลอกโค้ดสำรองแล้ว!');
+          } catch (err) {
+            showToast('คัดลอกไม่สำเร็จ');
+          }
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(txt).then(function () {
+            showToast('คัดลอกโค้ดสำรองแล้ว!');
+          }).catch(fb);
+        } else {
+          fb();
+        }
+      });
+      document.getElementById('applyBackupCodeBtn').addEventListener('click', function () {
+        const txt = document.getElementById('backupTextarea').value.trim();
+        if (!txt) {
+          showToast('วางโค้ดสำรองก่อนนะครับ');
+          return;
+        }
+        if (restoreFromPayload(txt)) {
+          backupModal.classList.remove('open');
+        }
+      });
+
+      let editingCtx = null;
+      const editModal = document.getElementById('editModal');
+
+      function openEditModal(envId, dayNum, item) {
+        editingCtx = { envId: envId, dayNum: dayNum, id: item.id };
+        document.getElementById('editAmountInput').value = item.amount;
+        document.getElementById('editNoteInput').value = item.note || '';
+        editModal.classList.add('open');
+        setTimeout(function () { document.getElementById('editAmountInput').focus(); }, 60);
+      }
+
+      document.getElementById('editCancelBtn').addEventListener('click', function () {
+        editModal.classList.remove('open');
+        editingCtx = null;
+      });
+      editModal.addEventListener('click', function (e) {
+        if (e.target === editModal) {
+          editModal.classList.remove('open');
+          editingCtx = null;
+        }
+      });
+      document.getElementById('editEntryForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        if (!editingCtx) return;
+        const env = state.envelopes[editingCtx.envId];
+        if (!env) return;
+        const raw = document.getElementById('editAmountInput').value.trim();
+        const val = raw === '' ? 0 : Number(raw);
+        if (isNaN(val) || val < 0) {
+          showToast('กรุณาใส่ตัวเลขตั้งแต่ 0 ขึ้นไป');
+          return;
+        }
+        const list = getDayEntries(env, editingCtx.dayNum);
+        const target = list.find(function (i) { return i.id === editingCtx.id; });
+        if (target) {
+          target.amount = Math.round(val * 100) / 100;
+          const nt = document.getElementById('editNoteInput').value.trim();
+          target.note = nt || (target.amount === 0 ? 'ไม่ใช้เงิน' : env.name);
+          saveState();
+          render();
+          showToast('แก้ไขรายการแล้ว!');
+        }
+        editModal.classList.remove('open');
+        editingCtx = null;
+      });
+
+      const modal = document.getElementById('confirmModal');
+      document.getElementById('resetEnvBtn').addEventListener('click', function () {
+        const env = getCurrentEnv();
+        pendingResetMode = 'single';
+        document.getElementById('confirmTitle').textContent = 'ล้างรายการเฉพาะซอง "' + env.name + '"?';
+        document.getElementById('confirmDesc').textContent = 'รายการจ่ายทั้งหมดในซองนี้จะถูกลบออก ซองอื่นจะยังอยู่ครบเหมือนเดิม';
+        modal.classList.add('open');
+      });
+      document.getElementById('resetAllBtn').addEventListener('click', function () {
+        pendingResetMode = 'all';
+        document.getElementById('confirmTitle').textContent = 'ล้างรายการทั้งหมดทุกซอง?';
+        document.getElementById('confirmDesc').textContent = 'รายการจ่ายในค่ากิน, ค่าน้ำมัน/เดินทาง และค่าช็อปปิ้งจะถูกลบออกทั้งหมดเพื่อเริ่มรอบใหม่';
+        modal.classList.add('open');
+      });
+      document.getElementById('confirmCancelBtn').addEventListener('click', function () {
+        modal.classList.remove('open');
+      });
+      modal.addEventListener('click', function (e) {
+        if (e.target === modal) modal.classList.remove('open');
+      });
+      document.getElementById('confirmOkBtn').addEventListener('click', function () {
+        if (pendingResetMode === 'single') {
+          getCurrentEnv().entries = {};
+          showToast('ล้างรายการใน ' + getCurrentEnv().name + ' แล้ว');
+        } else {
+          ['food', 'travel', 'shopping'].forEach(function (id) {
+            state.envelopes[id].entries = {};
+          });
+          state.selectedDay = 1;
+          showToast('ล้างข้อมูลทุกซองแล้ว');
+        }
+        saveState();
+        modal.classList.remove('open');
+        state.activeTab = 'today';
+        render();
+      });
+
+      // Init
+      render();
+    })();
+  </script>
+  <script>
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('./sw.js').catch(function () {});
+      });
+    }
+  </script>
+</body>
+</html>
